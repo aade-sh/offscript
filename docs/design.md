@@ -191,8 +191,9 @@ Watch signals, by phase:
       Cloudflare Worker, KV namespace, and D1 database are deleted, and the Python code is
       gone from the repo. The Library's last contents are kept in `data/` as a SQL copy.
    4. **A Chrome extension.** *Built:* the same source, with a small build step for
-      Chrome's manifest (`extension/chrome.py`); loaded unpacked for now. Public releases
-      on the Chrome Web Store and Mozilla's add-on site are later steps.
+      Chrome's manifest (`extension/chrome.py`).
+   5. **Public release** as Offscript for YouTube. *Submitted to Mozilla's add-on site and
+      the Chrome Web Store on 2026-12-09; in review.*
 
 ### Keeping phase 5 portable
 
@@ -270,3 +271,4 @@ new ID, `offscript@aade.sh`, so it is a separate add-on.
 | 2026-12-09 | Renamed to **Offscript for YouTube** (short name Offscript) for the public release: an add-on called "Better YouTube" already exists on Mozilla's site, and both stores prefer the "<Name> for YouTube" form. No extension on either store uses the name. The feed moves to `youtube.com/feed/offscript`, and backups are named `offscript-<date>.json`; older "better-youtube" data files still import. The repo name and the Firefox add-on ID are unchanged for now. |
 | 2026-12-09 | Public release choices: MIT license; the privacy policy is `PRIVACY.md` in the repo, linked from both stores; the public Firefox add-on gets a new ID, `offscript@aade.sh` (the private `better-youtube-sync@personal` add-on stays unlisted, and the owner moves to the public one with Export and Import). |
 | 2026-12-09 | Store listings: one description and one set of screenshots for both stores, made from a demo feed of public channels the owner does not follow (not the owner's own feed). Mozilla: `extension/release.py` submits the listed add-on with its listing, privacy policy, and screenshots (categories Photos, Music & Videos and Feeds, News & Blogging; MIT). Chrome: uploaded by hand; its privacy form declares web history and website content, because Chrome counts data an extension handles even when it stays on the device. |
+| 2026-12-09 | Version 0.5.0 submitted for review to both stores: Mozilla (listed add-on `offscript@aade.sh`, page `addons.mozilla.org/firefox/addon/offscript-for-youtube/`) and the Chrome Web Store (uploaded by hand). After approval, the owner moves from the private "Better YouTube" add-on with Export and Import, then removes it. |
