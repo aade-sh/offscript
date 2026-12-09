@@ -11,6 +11,7 @@ import { loadData, watchedIds } from "./lib/store.js";
 
 const STALE_MS = 60 * 60 * 1000;
 const app = document.getElementById("app");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let seen = new Set();
 let moveLater = false;
 let lastFetch = null;
@@ -25,7 +26,8 @@ async function show() {
   app.innerHTML = renderApp(feed, now, { embedded: document.documentElement.classList.contains("embed") });
   currentNav = null;
   paint();
-  showLogos();
+  showImages();
+  allEdges();
   showStatus();
   spy();
 }
@@ -79,23 +81,53 @@ ext.storage.onChanged.addListener((changes, areaName) => {
   else if (changes.watches) newWatches(changes.watches.newValue || []);
 });
 
-// Move watched videos into their section's closed "Watched" group, and update the counts.
+// Move watched videos out of the way, and update the counts. In the list they go into
+// their section's closed "Watched" group; with cards (no group), to the end of the section.
 function paint() {
   document.querySelectorAll(".view").forEach((view) => {
+    const list = view.querySelector(".list");
     const watched = view.querySelector(".watched");
-    view.querySelectorAll(".list .entry").forEach((entry) => {
-      if (seen.has(entry.dataset.id)) watched.appendChild(entry);
+    list.querySelectorAll(".entry").forEach((entry) => {
+      if (!seen.has(entry.dataset.id)) return;
+      entry.classList.add("seen");
+      (watched || list).appendChild(entry);
     });
-    const done = watched.querySelectorAll(".entry").length;
-    watched.classList.toggle("empty", done === 0);
-    watched.querySelector(".wn").textContent = done;
-    const left = view.querySelectorAll(".list .entry").length;
+    if (watched) countWatched(watched);
+    const left = list.querySelectorAll(".entry:not(.seen)").length;
     document.querySelectorAll(`[data-view="${view.id}"] .n`).forEach((n) => { n.textContent = left; });
   });
 }
 
+function countWatched(watched) {
+  const done = watched.querySelectorAll(".entry").length;
+  watched.classList.toggle("empty", done === 0);
+  watched.querySelector(".wn").textContent = done;
+}
+
+// ---- Shelves: the arrows scroll a row by most of its width, and hide at its ends.
+function scrollRow(arrow) {
+  const list = arrow.parentElement.querySelector(".list");
+  const step = list.clientWidth * 0.85 * (arrow.classList.contains("back") ? -1 : 1);
+  list.scrollBy({ left: step, behavior: still ? "auto" : "smooth" });
+}
+
+function edges(list) {
+  const track = list.parentElement;
+  track.classList.toggle("at-start", list.scrollLeft < 4);
+  track.classList.toggle("at-end", list.scrollLeft + list.clientWidth > list.scrollWidth - 4);
+}
+
+function allEdges() {
+  document.querySelectorAll(".track > .list").forEach(edges);
+}
+
+// Scroll events of a row do not bubble, so this listens before they reach the row.
+document.addEventListener("scroll", (e) => {
+  if (e.target instanceof Element && e.target.matches(".track > .list")) edges(e.target);
+}, { capture: true, passive: true });
+addEventListener("resize", allEdges);
+
 // ---- Scrolling. The rail (laptop) and the chips (phone) show where you are, and jump on click.
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let currentNav = null;
 let lockUntil = 0;
 let ticking = false;
@@ -209,6 +241,11 @@ document.addEventListener("click", (e) => {
     goTo(link.dataset.view);
     return;
   }
+  const arrow = e.target.closest(".arrow");
+  if (arrow) {
+    scrollRow(arrow);
+    return;
+  }
   const row = e.target.closest(".row");
   if (row) markSeen(row);
 });
@@ -222,13 +259,13 @@ document.addEventListener("error", (e) => {
   const box = e.target.tagName === "IMG" && e.target.closest(".logo");
   if (box) box.textContent = box.dataset.letter || "";
 }, true);
-// Fade each logo in when it arrives. Logos already loaded show at once.
+// Fade each logo and picture in when it arrives. Those already loaded show at once.
 document.addEventListener("load", (e) => {
   if (e.target.tagName === "IMG") e.target.classList.add("loaded");
 }, true);
 
-function showLogos() {
-  document.querySelectorAll(".logo img").forEach((img) => {
+function showImages() {
+  document.querySelectorAll(".logo img, .thumb img").forEach((img) => {
     if (img.complete && img.naturalWidth) img.classList.add("loaded");
   });
 }

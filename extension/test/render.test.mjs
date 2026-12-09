@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { failureNote, renderApp, stamp, when } from "../lib/render.js";
+import { failureNote, renderApp, stamp, viewCount, when } from "../lib/render.js";
 import { DAY_MS, NOW } from "./helpers.mjs";
 
 const item = (id, channel, extra = {}) => ({
   video: { id, channel_id: channel, channel_title: extra.channelTitle || channel, title: extra.title || id,
-    published: NOW - DAY_MS, views: 10, url: "" },
+    published: NOW - DAY_MS, views: extra.views ?? 10, url: "" },
   score: 1, freshness: 1, standout: 1, interest: 1, older: false,
 });
 const SETTINGS = { calm_titles: true };
@@ -63,13 +63,66 @@ describe("the page", () => {
   test("watched videos wait in a closed group, hidden while empty", () => {
     const shelf = { topic: "T", halfLife: 3, items: [item("v3", "A")], watched: [item("v4", "A")] };
     const html = page({ shelves: [shelf], today: [] });
-    assert.ok(html.includes('<details class="watched"><summary>Watched · <span class="wn">1</span></summary><div class="entry" data-id="v4"'));
+    assert.ok(html.includes('<details class="watched"><summary>Watched · <span class="wn">1</span></summary><div class="entry seen" data-id="v4"'));
     assert.ok(page().includes('<details class="watched empty">'));
   });
   test("with nothing to show, it says how to start", () => {
     const html = page({ shelves: [], today: [] });
     assert.ok(html.includes("No videos yet."));
     assert.ok(!html.includes('id="today"'));
+  });
+});
+
+describe("layouts", () => {
+  const shelf = { topic: "T", halfLife: 3, items: [item("v3", "A", { views: 1234567 })], watched: [item("v4", "A")] };
+  const look = (layout, thumbnails) => page({ shelves: [shelf], today: [], settings: { calm_titles: true, layout, thumbnails } });
+  const topic = (html) => html.slice(html.indexOf('id="topic-t"'));
+
+  test("the page says which look is on", () => {
+    assert.ok(look("shelves", "original").startsWith('<div class="feed is-shelves cards thumbs">'));
+    assert.ok(look("grid", "off").startsWith('<div class="feed is-grid cards">'));
+    assert.ok(look("list", "frame").startsWith('<div class="feed is-list lines thumbs">'));
+    assert.ok(look("list", "off").startsWith('<div class="feed is-list lines">'));
+    assert.ok(page().startsWith('<div class="feed is-list lines">'), "without the settings: the plain list");
+  });
+  test("shelves: a row with arrows; cards show the picture, the logo, and the views", () => {
+    const html = topic(look("shelves", "original"));
+    assert.ok(html.includes('<div class="track"><div class="list"><div class="entry" data-id="v3"'));
+    assert.ok(html.includes('aria-label="Scroll back"') && html.includes('aria-label="Scroll on"'));
+    assert.ok(html.includes('<span class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/v3/hqdefault.jpg" alt=""></span>' +
+      '<span class="info"><span class="logo"'));
+    assert.ok(html.includes('<span class="m">1.2M views · 1d ago</span>'));
+  });
+  test("still frames come from the video itself", () => {
+    assert.ok(look("grid", "frame").includes("https://i.ytimg.com/vi/v3/hq2.jpg"));
+    assert.ok(!look("grid", "frame").includes("hqdefault"));
+  });
+  test("grid: cards without a row or arrows", () => {
+    const html = topic(look("grid", "original"));
+    assert.ok(html.includes('</div><div class="list"><div class="entry" data-id="v3"'));
+    assert.ok(!html.includes('class="track"') && !html.includes('class="arrow'));
+  });
+  test("cards without pictures show the channel at the top", () => {
+    const html = look("shelves", "off");
+    assert.ok(!html.includes('class="thumb"'));
+    assert.ok(html.includes('<span class="who"><span class="logo" data-letter="A">'));
+    assert.ok(html.includes('<span class="cn">A</span>'));
+  });
+  test("with cards, watched videos end the section, greyed, with no closed group", () => {
+    const html = topic(look("grid", "original"));
+    assert.ok(!html.includes("<details"));
+    assert.ok(html.indexOf('data-id="v3"') < html.indexOf('<div class="entry seen" data-id="v4"'));
+  });
+  test("the list with pictures: a small picture in place of the logo", () => {
+    const html = topic(look("list", "original"));
+    assert.ok(html.includes('<a class="row" href="https://www.youtube.com/watch?v=v3" target="_blank" rel="noopener"><span class="thumb">'));
+    assert.ok(!html.includes('class="info"') && !html.includes('class="logo"'));
+    assert.ok(html.includes("<details"));
+  });
+  test("view counts read like YouTube's", () => {
+    const counts = [0, 1, 830, 1234, 12345, 999999, 1e6, 1250000, 25e8, Number.NaN].map(viewCount);
+    assert.deepEqual(counts, ["", "1 view", "830 views", "1.2K views", "12K views", "999K views", "1M views", "1.2M views",
+      "2.5B views", ""]);
   });
 });
 

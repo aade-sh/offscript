@@ -20,10 +20,12 @@
   .out { margin-top: 10px; font-size: 13px; white-space: pre-line; }
   .out:empty { display: none; }
   a { color: inherit; text-underline-offset: 2px; }
-  .grid { display: grid; grid-template-columns: 1fr 90px; gap: 8px 12px; align-items: center; margin-top: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 140px; gap: 8px 12px; align-items: center; margin-top: 10px; }
   .grid label { margin: 0; font-size: 13px; }
   .grid input[type=number] { width: 90px; box-sizing: border-box; padding: 4px 6px; font: inherit; }
   .grid input[type=checkbox] { justify-self: start; }
+  .grid select { width: 140px; font: inherit; padding: 3px 4px; }
+  .grid .hint { grid-column: 1 / -1; margin: -2px 0 6px; }
 </style>
 </head>
 <body>
@@ -39,8 +41,22 @@
 
 <section>
   <h2>The feed</h2>
-  <p>How the feed fills its sections. Changes show in the feed at once.</p>
+  <p>How the feed looks and fills its sections. Changes show in the feed at once.</p>
   <form id="settings" class="grid">
+    <label for="layout">Layout</label>
+    <select id="layout">
+      <option value="shelves">Shelves</option>
+      <option value="grid">Grid</option>
+      <option value="list">List</option>
+    </select>
+    <label for="thumbnails">Thumbnails</label>
+    <select id="thumbnails">
+      <option value="original">Original</option>
+      <option value="frame">Still frame</option>
+      <option value="off">Off</option>
+    </select>
+    <p class="hint">Shelves are rows that scroll sideways, like YouTube's; Grid is like YouTube's home page; List shows one video per line.
+      A still frame is a picture from the video itself, in place of the thumbnail its uploader chose.</p>
     <label for="per_shelf">Videos in each section</label><input id="per_shelf" type="number" min="3" max="50" step="1">
     <label for="per_channel">Most videos from one channel in a section</label><input id="per_channel" type="number" min="1" max="12" step="1">
     <label for="min_per_shelf">Top up a quiet section with good older videos, up to</label><input id="min_per_shelf" type="number" min="0" max="50" step="1">

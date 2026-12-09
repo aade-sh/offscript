@@ -1,8 +1,16 @@
 // Write the feed as one long page: Today first, then one section per topic.
 //
-// Each video shows its channel's logo. Wide screens get a topic rail on the left, phones
-// a row of chips at the top; both follow your scroll and jump on click. Watched videos
-// wait in a closed "Watched" group at the end of their section.
+// Wide screens get a topic rail on the left, phones a row of chips at the top; both follow
+// your scroll and jump on click. Two settings set the look:
+//
+//   layout      shelves: each section is a row of cards that scrolls sideways
+//               grid:    each section is a grid of cards
+//               list:    one video per line
+//   thumbnails  original or frame (a still from the video): a picture for each video
+//               off: no pictures. Cards show the channel and the title; lines, the logo.
+//
+// In the list, watched videos wait in a closed "Watched" group at the end of their
+// section. With cards, they go to the end of the section, greyed, with a red bar.
 //
 // Returns HTML text. Every value from YouTube goes through escapeHtml.
 
@@ -14,6 +22,14 @@ const DAY_MS = 86400000;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
   "October", "November", "December"];
+
+// The picture of each video, by the "thumbnails" setting. hqdefault and hq2 are 480 × 360
+// with the 16:9 picture in the middle, so the page crops them to 16:9.
+const PICTURES = { original: "hqdefault", frame: "hq2" };
+const LAYOUTS = new Set(["shelves", "grid", "list"]);
+const VIEW_UNITS = [[1e9, "B"], [1e6, "M"], [1e3, "K"]];
+const ARROWS = '<button class="arrow back" type="button" tabindex="-1" aria-label="Scroll back">\u2039</button>' +
+  '<button class="arrow next" type="button" tabindex="-1" aria-label="Scroll on">\u203A</button>';
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" };
 
@@ -46,7 +62,8 @@ export function renderApp(feed, now, { embedded = false } = {}) {
   const bar =
     '<div class="bar"><b>Offscript</b><span class="side"><span id="status"></span>' +
     '<a href="topics.html">Topics</a><a href="options.html">Settings</a></span></div>';
-  return `${bar}<div class="layout">${rail(shelves, feed.today.length > 0)}<main class="main">${main}</main></div>`;
+  return `<div class="${page.look()}">${bar}<div class="layout">${rail(shelves, feed.today.length > 0)}` +
+    `<main class="main">${main}</main></div></div>`;
 }
 
 function ending(count) {
@@ -107,32 +124,72 @@ class Page {
     this.settings = settings;
     this.logos = logos;
     this.target = target;
+    this.layout = LAYOUTS.has(settings.layout) ? settings.layout : "list";
+    this.cards = this.layout !== "list";
+    this.picture = PICTURES[settings.thumbnails] || null;
+  }
+
+  // The classes of the whole page, such as "feed is-shelves cards thumbs".
+  look() {
+    return `feed is-${this.layout} ${this.kind()}`;
+  }
+
+  kind() {
+    return `${this.cards ? "cards" : "lines"}${this.picture ? " thumbs" : ""}`;
   }
 
   today(today) {
     const topics = new Set(today.map((entry) => entry.topic)).size;
     const date = `${this.now.getDate()} ${MONTHS[this.now.getMonth()]}`;
     const head = `<h2>${WEEKDAYS[this.now.getDay()]}</h2><p>${date} · ${today.length} picks from ${topics} topics</p>`;
-    return section(TODAY, head, today.map((entry) => this.entry(entry.item, entry.topic)).join(""));
+    return this.section(TODAY, head, today.map((entry) => this.entry(entry.item, entry.topic)).join(""));
   }
 
   topic(shelf) {
     const head = `<h2>${escapeHtml(shelf.topic)}</h2>` +
       `<p>${shelf.items.length} videos · fades over ${Number(shelf.halfLife)} days</p>`;
     const entries = shelf.items.map((item) => this.entry(item)).join("");
-    const watched = shelf.watched.map((item) => this.entry(item)).join("");
-    return section(slug(shelf.topic), head, entries, watched, shelf.watched.length);
+    const watched = shelf.watched.map((item) => this.entry(item, "", true)).join("");
+    return this.section(slug(shelf.topic), head, entries, watched, shelf.watched.length);
   }
 
-  entry(item, label = "") {
+  // A section: its heading, then its videos. In the list, watched videos wait in a closed
+  // "Watched" group (hidden while empty); with cards, they end the row. The page script
+  // moves videos you open there.
+  section(viewId, head, entries, watched = "", count = 0) {
+    const top = `<section class="view" id="${viewId}"><div class="vh">${head}</div>`;
+    if (this.cards) return `${top}${this.cardList(entries + watched)}</section>`;
+    const empty = count ? "" : " empty";
+    return `${top}<div class="list">${entries}</div>` +
+      `<details class="watched${empty}"><summary>Watched · <span class="wn">${count}</span></summary>${watched}</details>` +
+      "</section>";
+  }
+
+  // Shelves scroll sideways, with an arrow at each end for the mouse.
+  cardList(entries) {
+    const list = `<div class="list">${entries}</div>`;
+    return this.layout === "shelves" ? `<div class="track">${list}${ARROWS}</div>` : list;
+  }
+
+  entry(item, label = "", seen = false) {
     const video = item.video;
+    return `<div class="entry${seen ? " seen" : ""}" data-id="${escapeHtml(video.id)}" data-channel="${escapeHtml(video.channel_id)}">` +
+      `<a class="row" href="https://www.youtube.com/watch?v=${escapeHtml(video.id)}" target="${this.target}" rel="noopener">` +
+      ENTRIES[this.kind()](this.parts(video, label)) + "</a></div>";
+  }
+
+  // The pieces an entry is made of. Each kind of entry uses some of them.
+  parts(video, label) {
     const title = this.settings.calm_titles ? calmTitle(video.title) : video.title;
     const heading = label ? `<span class="label">${escapeHtml(label)}</span>` : "";
-    return `<div class="entry" data-id="${escapeHtml(video.id)}" data-channel="${escapeHtml(video.channel_id)}">` +
-      `<a class="row" href="https://www.youtube.com/watch?v=${escapeHtml(video.id)}" target="${this.target}" rel="noopener">` +
-      this.logo(video.channel_id, video.channel_title) +
-      `<span class="text">${heading}<span class="t">${escapeHtml(title)}</span>` +
-      `<span class="m">${escapeHtml(video.channel_title)} · ${when(video.published, this.now)}</span></span></a></div>`;
+    return {
+      logo: this.logo(video.channel_id, video.channel_title),
+      picture: this.picture ? thumbnail(video.id, this.picture) : "",
+      title: `${heading}<span class="t">${escapeHtml(title)}</span>`,
+      channel: escapeHtml(video.channel_title),
+      when: when(video.published, this.now),
+      stats: [viewCount(video.views), when(video.published, this.now)].filter(Boolean).join(" · "),
+    };
   }
 
   // The channel's logo, or its first letter when there is none.
@@ -144,13 +201,32 @@ class Page {
   }
 }
 
-// A section: its heading, its list, then a closed "Watched" group (hidden while empty).
-// The page script moves videos you open into that group.
-function section(viewId, head, entries, watched = "", count = 0) {
-  const empty = count ? "" : " empty";
-  return `<section class="view" id="${viewId}"><div class="vh">${head}</div><div class="list">${entries}</div>` +
-    `<details class="watched${empty}"><summary>Watched · <span class="wn">${count}</span></summary>${watched}</details>` +
-    "</section>";
+// The inside of each kind of entry (Page.kind).
+const ENTRIES = {
+  // A line: logo, title, channel and time.
+  "lines": (p) => `${p.logo}<span class="text">${p.title}<span class="m">${p.channel} · ${p.when}</span></span>`,
+  // A line with a small picture in place of the logo.
+  "lines thumbs": (p) => `${p.picture}<span class="text">${p.title}<span class="m">${p.channel}</span>` +
+    `<span class="m">${p.stats}</span></span>`,
+  // A card without a picture: the channel at the top, then the title.
+  "cards": (p) => `<span class="who">${p.logo}<span class="cn">${p.channel}</span></span>` +
+    `<span class="text">${p.title}<span class="m">${p.stats}</span></span>`,
+  // A card like YouTube's: the picture, then the logo beside the title.
+  "cards thumbs": (p) => `${p.picture}<span class="info">${p.logo}<span class="text">${p.title}` +
+    `<span class="m">${p.channel}</span><span class="m">${p.stats}</span></span></span>`,
+};
+
+function thumbnail(videoId, picture) {
+  return `<span class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${escapeHtml(videoId)}/${picture}.jpg" alt=""></span>`;
+}
+
+// "1.2M views", like YouTube. Nothing when the count is not known.
+export function viewCount(views) {
+  if (!(views > 0)) return "";
+  const [size, unit] = VIEW_UNITS.find(([limit]) => views >= limit) || [1, ""];
+  const value = views / size;
+  const text = value < 10 && size > 1 ? Math.floor(value * 10) / 10 : Math.floor(value);
+  return `${text}${unit} ${views === 1 ? "view" : "views"}`;
 }
 
 // "today" or "3d ago" for the last week, then a date such as "12 Nov". published: ms.

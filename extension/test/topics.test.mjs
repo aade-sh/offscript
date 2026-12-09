@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import { cleanImport, exportFile } from "../lib/datafile.js";
 import { editorModel, renderEditor } from "../lib/editor.js";
 import { loadData } from "../lib/store.js";
-import { checkSettings } from "../lib/config.js";
+import { DEFAULT_SETTINGS, checkSettings, settingsFrom } from "../lib/config.js";
 import { applyEdit } from "../lib/topics.js";
 import { ch, fakeArea, vid } from "./helpers.mjs";
 
@@ -75,6 +75,20 @@ describe("feed settings", () => {
     assert.match(checkSettings({ per_shelf: "8" }).error, /Unknown setting/);
     assert.match(checkSettings({ colour: "red" }).error, /Unknown setting/);
     assert.match(checkSettings({ today_size: Number.NaN }).error, /today size/);
+  });
+  test("layout and thumbnails take one of their choices", () => {
+    assert.deepEqual(checkSettings({ layout: "grid", thumbnails: "frame" }), { settings: { layout: "grid", thumbnails: "frame" } });
+    assert.match(checkSettings({ layout: "mosaic" }).error, /layout: use shelves, grid, list/);
+    assert.match(checkSettings({ thumbnails: true }).error, /Unknown setting/);
+    assert.equal(DEFAULT_SETTINGS.layout, "shelves");
+    assert.equal(DEFAULT_SETTINGS.thumbnails, "original");
+  });
+  test("stored settings with a bad value fall back to the default", () => {
+    const settings = settingsFrom({ layout: "mosaic", thumbnails: "off", per_shelf: 500, today_size: 5 });
+    assert.equal(settings.layout, "shelves");
+    assert.equal(settings.thumbnails, "off");
+    assert.equal(settings.per_shelf, DEFAULT_SETTINGS.per_shelf);
+    assert.equal(settings.today_size, 5);
   });
 });
 

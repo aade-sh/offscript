@@ -24,11 +24,18 @@ YouTube's light or dark theme.
 - **One long page:** Today, then one section per topic, in your order. Scroll through
   everything, or jump with the topic chips at the top; they show which section you are
   in. Today's picks are not listed again in their topic.
-- **Channel logos:** each video shows its channel's round logo (40 px), from your
-  subscriptions page. With no logo, the channel's first letter shows.
+- **Layout** (in Settings): **Shelves** (the default) makes each section one row of cards
+  that scrolls sideways, like YouTube's; **Grid** makes it a grid of cards, like YouTube's
+  home page; **List** shows one video per line. Cards show the views and the age, like
+  YouTube's.
+- **Thumbnails** (in Settings): **Original** shows the picture the uploader chose;
+  **Still frame** shows a picture from the video itself, which is calmer; **Off** shows
+  no pictures: cards show the channel and the title, and the list shows each channel's
+  round logo (from your subscriptions page, or its first letter).
 - **Watched:** a video you mostly finished (80%, on any device) or opened from the feed
-  goes into a closed "Watched · N" group at the end of its section. It does not take one
-  of the 12 places. A video you open greys out at once and moves there when you come
+  does not take one of the 12 places. With cards, it goes to the end of its section,
+  greyed, with YouTube's red bar. In the list, it goes into a closed "Watched · N" group
+  at the end of its section. A video you open greys out at once and moves when you come
   back, so nothing jumps while you look.
 - **Calmer titles:** SHOUTING words become normal words (`calm_titles`).
 - A video opens in the same tab, like any YouTube link.
@@ -104,8 +111,9 @@ A new user starts with every channel in Unsorted, and makes topics in the editor
 ## Settings
 
 - **Status** and **Update now**.
-- **The feed:** videos per section and per channel, the top-up for quiet sections,
-  Today's size, the fade speed of new topics, calm titles, and Shorts.
+- **The feed:** the layout and thumbnails, videos per section and per channel, the
+  top-up for quiet sections, Today's size, the fade speed of new topics, calm titles, and
+  Shorts.
 - **Back up and restore:** **Export data** saves everything (topics, settings, saved
   videos, history) as one JSON file; **Import data** replaces the extension's data with a
   file's. The data lives only in this Firefox profile, so export now and then. The file

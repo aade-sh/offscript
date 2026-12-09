@@ -28,7 +28,7 @@ watch history from the last 365 days. Nothing is synced to any account or server
 
 Nothing to the developer or to third parties. The only network requests go to
 `www.youtube.com` (the pages and feeds above) and to YouTube's image servers for channel
-logos, when the feed shows them.
+logos and video thumbnails, when the feed shows them.
 
 ## Permissions
 

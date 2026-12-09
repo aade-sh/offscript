@@ -13,6 +13,16 @@ export const DEFAULT_SETTINGS = Object.freeze({
   include_shorts: false,
   today_size: 8, // picks in Today, at most one per topic
   calm_titles: true, // turn SHOUTING words into normal words
+  layout: "shelves", // how the videos of a section are arranged
+  thumbnails: "original", // which picture each video shows
+});
+
+// The values each choice setting may take, for the Settings page.
+//   layout: "shelves" (a row that scrolls sideways), "grid", or "list" (one video per line).
+//   thumbnails: "original" (the uploader's), "frame" (a still from the video), or "off".
+export const SETTING_CHOICES = Object.freeze({
+  layout: ["shelves", "grid", "list"],
+  thumbnails: ["original", "frame", "off"],
 });
 
 // The range each number setting may take, for the Settings page.
@@ -37,16 +47,26 @@ export function checkSettings(raw) {
 
 function checkSetting(name, value) {
   if (!(name in DEFAULT_SETTINGS) || typeof value !== typeof DEFAULT_SETTINGS[name]) return `Unknown setting: ${name}.`;
+  return outOfRange(name, value) || notAChoice(name, value);
+}
+
+function outOfRange(name, value) {
   const range = SETTING_RANGES[name];
   if (range && !(value >= range[0] && value <= range[1])) return `${name.replaceAll("_", " ")}: use ${range[0]} to ${range[1]}.`;
   return null;
 }
 
-// Known settings of the right type win over the defaults. Anything else is ignored.
+function notAChoice(name, value) {
+  const choices = SETTING_CHOICES[name];
+  if (choices && !choices.includes(value)) return `${name}: use ${choices.join(", ")}.`;
+  return null;
+}
+
+// Known settings with a valid value win over the defaults. Anything else is ignored.
 export function settingsFrom(raw) {
   const settings = { ...DEFAULT_SETTINGS };
   for (const [name, value] of Object.entries(raw || {})) {
-    if (name in DEFAULT_SETTINGS && typeof value === typeof DEFAULT_SETTINGS[name]) settings[name] = value;
+    if (!checkSetting(name, value)) settings[name] = value;
   }
   return settings;
 }

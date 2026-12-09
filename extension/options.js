@@ -45,9 +45,15 @@ function showSettings(saved) {
   }
 }
 
+// A checkbox gives true or false, a choice its text, and the rest a number.
+function fieldValue(field) {
+  if (field.type === "checkbox") return field.checked;
+  return field.tagName === "SELECT" ? field.value : Number(field.value);
+}
+
 form.addEventListener("change", async (event) => {
   const field = event.target;
-  const value = field.type === "checkbox" ? field.checked : Number(field.value);
+  const value = fieldValue(field);
   const result = await ask({ type: "saveSettings", settings: { [field.id]: value } });
   $("settings-status").textContent = result.error || "Saved.";
   if (result.error) showSettings((await ext.storage.local.get("settings")).settings);
