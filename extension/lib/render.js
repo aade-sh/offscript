@@ -14,6 +14,7 @@
 //
 // Returns HTML text. Every value from YouTube goes through escapeHtml.
 
+import { GEAR, TAG } from "./icons.js";
 import { calmTitle } from "./tidy.js";
 
 const MAX_NAMED_FAILURES = 5;
@@ -61,7 +62,8 @@ export function renderApp(feed, now, { embedded = false } = {}) {
     ending(shelves.length + feed.today.length);
   const bar =
     '<div class="bar"><b>Offscript</b><span class="side"><span id="status"></span>' +
-    '<a href="topics.html">Topics</a><a href="options.html">Settings</a></span></div>';
+    `<a class="icon" href="topics.html" title="Topics" aria-label="Topics">${TAG}</a>` +
+    `<a class="icon" href="options.html" title="Settings" aria-label="Settings">${GEAR}</a></span></div>`;
   return `<div class="${page.look()}">${bar}<div class="layout">${rail(shelves, feed.today.length > 0)}` +
     `<main class="main">${main}</main></div></div>`;
 }

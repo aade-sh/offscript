@@ -94,7 +94,7 @@ traffic" page for a while.
 
 ## Topics
 
-**Topics** (top right of the feed) is the topics editor. Add, rename, delete, and order
+**Topics** (the tag icon at the top right of the feed; the gear beside it is Settings) is the topics editor. Add, rename, delete, and order
 topics, set each topic's fade speed, and move a channel with its menu. Every change shows
 in the feed at once.
 

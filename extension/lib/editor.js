@@ -5,6 +5,7 @@
 // in Unsorted get the best-matching topic as a suggestion.
 
 import { feedConfig } from "./build.js";
+import { GEAR } from "./icons.js";
 import { UNSORTED, channelIds, makeConfig } from "./config.js";
 import { channelWords, confident, guesses, vectors } from "./place.js";
 import { knownTopics } from "./refresh.js";
@@ -56,7 +57,8 @@ function sorted(channels) {
 export function renderEditor(model) {
   const sections = model.topics.map((topic) => topicSection(topic, model.names)).join("");
   return '<div class="bar"><b>Topics</b><span class="side"><a href="feed.html">Feed</a>' +
-    '<a href="options.html">Settings</a></span></div><main class="main editor">' +
+    `<a class="icon" href="options.html" title="Settings" aria-label="Settings">${GEAR}</a></span></div>` +
+    '<main class="main editor">' +
     '<p class="intro">Your topics are the sections of the feed, in this order. Each channel is in one topic. ' +
     "Changes show in the feed at once.</p>" +
     '<form class="add" id="add-topic"><input name="name" maxlength="60" placeholder="New topic" aria-label="New topic name" required>' +

@@ -66,6 +66,11 @@ describe("the page", () => {
     assert.ok(html.includes('<details class="watched"><summary>Watched · <span class="wn">1</span></summary><div class="entry seen" data-id="v4"'));
     assert.ok(page().includes('<details class="watched empty">'));
   });
+  test("Topics and Settings are icon links with names for screen readers and tooltips", () => {
+    const html = page();
+    assert.ok(html.includes('<a class="icon" href="topics.html" title="Topics" aria-label="Topics"><svg'));
+    assert.ok(html.includes('<a class="icon" href="options.html" title="Settings" aria-label="Settings"><svg'));
+  });
   test("with nothing to show, it says how to start", () => {
     const html = page({ shelves: [], today: [] });
     assert.ok(html.includes("No videos yet."));

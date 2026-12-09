@@ -216,7 +216,7 @@ function release() {
 }
 
 document.addEventListener("touchstart", (e) => {
-  const target = e.target.closest(".row, .chip");
+  const target = e.target.closest(".row, .chip, .icon");
   if (!target) return;
   release();
   startX = e.touches[0].clientX;
