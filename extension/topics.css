@@ -1,0 +1,40 @@
+/* The topics editor. Builds on feed.css: the same colours, bar, and logos. */
+.editor { max-width: 720px; }
+.intro { color: var(--muted); font-size: 13.5px; margin: 22px 0 12px; }
+input, select, button { font: inherit; font-size: 14px; color: inherit; }
+.add input, .fade, .chan select { background: var(--soft); border: 1px solid transparent; border-radius: 8px; padding: 6px 10px; }
+.add { display: flex; gap: 8px; }
+.add input { flex: 1; max-width: 320px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid Highlight; outline-offset: 1px; }
+button { background: var(--soft); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer;
+         transition: transform 160ms var(--ease-out), background-color 120ms ease; }
+.msg { min-height: 1.4em; margin: 6px 0 4px; font-size: 13px; color: var(--muted); }
+.msg.error { color: #c4352b; }
+.topic { border-top: 1px solid var(--line); padding: 18px 0 10px; }
+.th { display: flex; align-items: baseline; gap: 12px; }
+.name { flex: 1; min-width: 0; margin: 0 0 0 -6px; padding: 2px 6px; border: 1px solid transparent; border-radius: 8px;
+        background: transparent; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+input.name:focus { background: var(--soft); }
+.count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; color: var(--muted); font-size: 13px; }
+.controls label { margin-right: auto; }
+.fade { width: 66px; padding: 3px 6px; text-align: right; }
+.controls button, .suggest { font-size: 13px; padding: 4px 10px; }
+.controls button.armed { background: #c4352b; color: #fff; }
+.controls button:disabled { opacity: 0.45; cursor: default; }
+.chans { list-style: none; margin: 0; padding: 0; }
+.chan { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 5px 0; }
+.chan .logo { width: 32px; height: 32px; font-size: 13px; }
+.ct { display: flex; flex-direction: column; min-width: 0; }
+.cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm { color: var(--muted); font-size: 12px; }
+.pick { display: flex; gap: 6px; align-items: center; }
+.chan select { max-width: 220px; padding: 4px 8px; }
+@media (hover: hover) and (pointer: fine) {
+  input.name:hover { background: var(--soft); }
+  button:enabled:hover { background: color-mix(in srgb, var(--fg) 12%, transparent); }
+  button:enabled:active { transform: scale(0.97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active { transform: none; }
+}

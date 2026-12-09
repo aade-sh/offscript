@@ -1,0 +1,112 @@
+/* Motion follows Emil Kowalski's rules: animate only transform and opacity, keep UI motion
+   under 300ms, and use ease-out for things that appear. */
+:root { color-scheme: light dark; --muted: #8a8a8a; --bg: Canvas; --fg: CanvasText;
+        --line: color-mix(in srgb, var(--fg) 12%, transparent);
+        --soft: color-mix(in srgb, var(--fg) 7%, transparent);
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+* { box-sizing: border-box; }
+/* The feed page of Offscript. The same look as the old hosted page.
+   One long page. On phones the chips stay at the top, so a jump leaves room for them. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 62px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+a:focus-visible, summary:focus-visible { outline: 2px solid Highlight; outline-offset: 3px; border-radius: 8px; }
+.rail { display: none; }
+.bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+       padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 16px; }
+.bar .side { display: flex; gap: 14px; color: var(--muted); font-size: 13px; }
+.bar .side a:hover, .end a, .note button { text-decoration: underline; text-underline-offset: 2px; }
+.note button { font: inherit; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; }
+.main { max-width: 680px; margin: 0 auto;
+        padding: 0 max(18px, env(safe-area-inset-right)) 48px max(18px, env(safe-area-inset-left)); }
+.warn { color: #c77700; font-size: 13px; margin: 16px 0 0; }
+.note { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+.chips { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+         background: var(--bg); padding: 12px 18px; margin: 0 -18px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; font-size: 13px; padding: 6px 11px; border-radius: 999px; background: var(--soft);
+        transition: transform 160ms var(--ease-out); }
+.chip.pressing { transform: scale(0.95); }
+.chip.on { background: var(--fg); color: var(--bg); }
+.n { color: var(--muted); font-size: 12px; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.chip.on .n { color: inherit; opacity: 0.7; }
+.vh { padding: 26px 0 6px; }
+.vh h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.vh p { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+/* Press feedback: a small scale. On touch it shows only after the finger rests for 90ms
+   (class "pressing"), so starting a scroll never flashes it. The mouse uses :active. */
+.row { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center;
+       padding: 11px 8px; margin: 0 -8px; border-radius: 12px;
+       transition: transform 160ms var(--ease-out), background-color 150ms ease; }
+.row.pressing { transform: scale(0.97); }
+/* The channel's round logo. The grey circle holds the space; the logo fades in over it. */
+.logo { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--soft);
+        display: grid; place-items: center; font-weight: 600; font-size: 15px; color: var(--muted); }
+.logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.js .logo img { opacity: 0; transition: opacity 240ms var(--ease-out); }
+.js .logo img.loaded { opacity: 1; }
+.text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.t { font-weight: 500; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+     overflow: hidden; text-wrap: pretty; }
+.m { color: var(--muted); font-size: 12.5px; }
+/* Watched videos wait in a closed group at the end of their section. */
+.watched { margin: 6px 0 4px; }
+.watched.empty { display: none; }
+.watched summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+                   font-size: 13px; color: var(--muted); padding: 5px 12px 5px 9px; margin-left: -9px;
+                   border-radius: 999px; user-select: none; }
+.watched summary::-webkit-details-marker { display: none; }
+.watched summary::before { content: "\203A"; font-size: 17px; line-height: 1; transition: transform 200ms var(--ease-out); }
+.watched[open] summary::before { transform: rotate(90deg); }
+.watched .row, .entry.seen .row { opacity: 0.4; filter: grayscale(1); }
+.watched .label { display: none; }
+.end { text-align: center; color: var(--muted); margin: 32px 0 0; }
+@media (hover: hover) and (pointer: fine) {
+  .row:hover, .watched summary:hover { background: var(--soft); }
+  .watched summary:hover { color: var(--fg); }
+  .row:active { transform: scale(0.97); }
+  .chip:active { transform: scale(0.95); }
+  .ri:active { transform: scale(0.97); }
+  .ri:hover { background: var(--soft); }
+}
+@media (min-width: 900px) {
+  html { scroll-padding-top: 0; }
+  .bar { padding: 20px 40px; font-size: 17px; }
+  .bar .side { font-size: 14px; }
+  .layout { display: grid; grid-template-columns: 260px 1fr; }
+  .rail { display: flex; flex-direction: column; gap: 2px; padding: 28px 20px;
+          border-right: 1px solid var(--line); position: sticky; top: 0; align-self: start;
+          max-height: 100vh; overflow-y: auto; }
+  .rh { font-size: 12px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin: 0 10px 8px; }
+  .ri { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 8px;
+        font-size: 14.5px; color: color-mix(in srgb, var(--fg) 80%, transparent);
+        transition: transform 160ms var(--ease-out), background-color 120ms ease; }
+  .ri.on { background: var(--soft); color: var(--fg); }
+  .chips { display: none; }
+  .main { padding: 6px 40px 60px; }
+  /* The section name stays at the top while you scroll through it. */
+  .vh { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 28px 0 10px; }
+  .vh h2 { font-size: 24px; }
+  .row .t { font-size: 16px; }
+  .m { font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row:active, .chip:active, .ri:active, .row.pressing, .chip.pressing { transform: none; }
+  .watched summary::before { transition: none; }
+}
+
+/* Inside YouTube (feed.html?embed=1 in a frame on youtube.com/feed/offscript): YouTube's
+   own left menu is there, so topics are chips at the top, and colours follow YouTube's theme. */
+html.embed.dark { color-scheme: dark; --bg: #0f0f0f; --fg: #f1f1f1; --muted: #aaa; }
+html.embed.light { color-scheme: light; --bg: #fff; --fg: #0f0f0f; --muted: #606060; }
+html.embed { scroll-padding-top: 62px; }
+html.embed .rail { display: none; }
+html.embed .layout { display: block; }
+html.embed .chips { display: flex; }
+html.embed .bar { border-bottom: 0; padding: 18px 24px 0; max-width: 680px; margin: 0 auto; }
+/* More chips than fit: the row scrolls sideways, and its right edge fades to show that. */
+html.embed .chips { mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
+html.embed .main { padding: 0 24px 60px; }
+html.embed .vh { position: static; padding: 26px 0 6px; }
+html.embed .chip { padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; }
