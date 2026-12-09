@@ -17,12 +17,16 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 
 from sign import HERE, Amo, SignError, multipart, package, read_keys, upload
 
 STORE = HERE.parent / "docs" / "store"
 SITE = "https://addons.mozilla.org"
+# Mozilla resizes each screenshot after the upload and then saves it again, which wipes a
+# caption set too soon. So captions are set after all uploads and this pause.
+SCREENSHOT_PAUSE = 20
 
 
 def en(text: str) -> dict:
@@ -83,14 +87,15 @@ def add_extras(amo: Amo, guid: str, listing: dict, store: Path) -> None:
     """What the first submission cannot carry: support link, privacy policy, screenshots."""
     amo.json("PATCH", f"/addons/addon/{guid}/", {"support_url": en(listing["support_url"])})
     amo.json("PATCH", f"/addons/addon/{guid}/eula_policy/", {"privacy_policy": en(listing["privacy_policy"])})
-    for position, shot in enumerate(listing["screenshots"]):
-        add_screenshot(amo, guid, store / shot["file"], shot["caption"], position)
+    ids = [add_screenshot(amo, guid, store / shot["file"]) for shot in listing["screenshots"]]
+    time.sleep(SCREENSHOT_PAUSE)
+    for position, (preview, shot) in enumerate(zip(ids, listing["screenshots"])):
+        amo.json("PATCH", f"/addons/addon/{guid}/previews/{preview}/", {"caption": en(shot["caption"]), "position": position})
 
 
-def add_screenshot(amo: Amo, guid: str, path: Path, caption: str, position: int) -> None:
+def add_screenshot(amo: Amo, guid: str, path: Path) -> int:
     body, kind = multipart({}, path.name, path.read_bytes(), field="image", kind="image/png")
-    preview = json.loads(amo.call("POST", f"/addons/addon/{guid}/previews/", body, kind))
-    amo.json("PATCH", f"/addons/addon/{guid}/previews/{preview['id']}/", {"caption": en(caption), "position": position})
+    return json.loads(amo.call("POST", f"/addons/addon/{guid}/previews/", body, kind))["id"]
 
 
 def preview(folder: Path = HERE, store: Path = STORE) -> str:

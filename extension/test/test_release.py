@@ -14,6 +14,7 @@ import sign  # noqa: E402
 spec = importlib.util.spec_from_file_location("release", EXTENSION / "release.py")
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
+release.SCREENSHOT_PAUSE = 0  # no waiting in tests
 
 
 class FakeAmo:
@@ -71,8 +72,11 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("/addons/addon/offscript@aade.sh/eula_policy/", paths)
         previews = [call for call in amo.calls if call[1].endswith("/previews/")]
         self.assertEqual([call[2] for call in previews], ["multipart/form-data"] * 4)
-        captions = [call[2]["caption"]["en-US"] for call in amo.calls if "/previews/" in call[1] and call[0] == "PATCH"]
-        self.assertEqual(len(captions), 4)
+        patches = [call for call in amo.calls if "/previews/" in call[1] and call[0] == "PATCH"]
+        self.assertEqual([call[2]["position"] for call in patches], [0, 1, 2, 3])
+        last_upload = max(i for i, call in enumerate(amo.calls) if call[1].endswith("/previews/"))
+        first_caption = min(i for i, call in enumerate(amo.calls) if "/previews/" in call[1] and call[0] == "PATCH")
+        self.assertLess(last_upload, first_caption, "captions come after all uploads, so Mozilla's resizing cannot wipe them")
 
     def test_the_upload_is_listed(self):
         with mock.patch.object(sign, "multipart", wraps=sign.multipart) as form, redirect_stdout(StringIO()):
