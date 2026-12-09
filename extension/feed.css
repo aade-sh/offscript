@@ -1,6 +1,6 @@
 /* Motion follows Emil Kowalski's rules: animate only transform and opacity, keep UI motion
    under 300ms, and use ease-out for things that appear. */
-:root { color-scheme: light dark; --muted: #8a8a8a; --bg: Canvas; --fg: CanvasText;
+:root { color-scheme: light dark; --muted: #8a8a8a; --bg: Canvas; --fg: CanvasText; --page: 680px;
         --line: color-mix(in srgb, var(--fg) 12%, transparent);
         --soft: color-mix(in srgb, var(--fg) 7%, transparent);
         --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
@@ -26,8 +26,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid Highlight; outline-o
 .icon svg { position: relative; width: 22px; height: 22px; }
 .icon.pressing { transform: scale(0.92); }
 .note button { font: inherit; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; }
-.feed { --page: 680px; }
-.feed.cards { --page: 1600px; }
+.feed.cards { --page: 1600px; } /* the width of the bar and the page; 680px elsewhere */
 .main { max-width: var(--page); margin: 0 auto;
         padding: 0 max(18px, env(safe-area-inset-right)) 48px max(18px, env(safe-area-inset-left)); }
 .warn { color: #c77700; font-size: 13px; margin: 16px 0 0; }
@@ -138,7 +137,8 @@ a:focus-visible, summary:focus-visible { outline: 2px solid Highlight; outline-o
 .cards:not(.thumbs) .t { -webkit-line-clamp: 3; }
 .cards:not(.thumbs) .text .m { margin-top: auto; padding-top: 8px; }
 
-/* Shelves: each section is one row that scrolls sideways. The mouse gets arrows. */
+/* Shelves: each section is one row that scrolls sideways. With a mouse, arrows show while
+   the row can scroll that way, like YouTube's. */
 .track { position: relative; --card: min(270px, 72vw); }
 .is-shelves .list { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
                     scrollbar-width: none; padding: 4px 4px 8px; margin: 0 -4px; scroll-padding-inline: 4px; }
@@ -151,7 +151,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid Highlight; outline-o
 .arrow.back { left: -14px; }
 .arrow.next { right: -14px; }
 .cards:not(.thumbs) .arrow { top: calc(50% - 20px); }
-/* At the ends of a row, its arrow fades out (this beats the hover rule below). */
+/* At the ends of a row, its arrow fades out (this beats the mouse rule below). */
 .track.at-start .arrow.back, .track.at-end .arrow.next { opacity: 0; pointer-events: none; }
 
 /* Grid: each section is a grid of cards, like YouTube's home page. */
@@ -168,7 +168,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid Highlight; outline-o
 @media (hover: hover) and (pointer: fine) {
   .cards.thumbs .row:hover { background: none; }
   .cards:not(.thumbs) .row:hover { background: color-mix(in srgb, var(--fg) 11%, transparent); }
-  .track:hover .arrow { opacity: 1; pointer-events: auto; }
+  .track .arrow { opacity: 1; pointer-events: auto; }
   .arrow:active { transform: scale(0.92); }
   /* A card is big, so a smaller press than a line's is enough to feel. */
   .cards .row:active { transform: scale(0.98); }

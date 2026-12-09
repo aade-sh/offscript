@@ -7,6 +7,8 @@ choose, such as "Science", "Cooking", or "History". It does not push the newest 
 videos to the top, and what you watched does not narrow what you see. Everything stays in
 your browser.
 
+![The Offscript feed inside YouTube: today's picks, then a row of videos for each topic](docs/images/feed.jpg)
+
 ## Install
 
 - **Firefox:** [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/offscript-for-youtube/) (in review)
@@ -27,6 +29,8 @@ All channels start in **Unsorted**. When a channel clearly fits one of your topi
 Offscript suggests it, and one click moves the channel there. New channels you follow later
 are placed for you when the match is clear.
 
+<img src="docs/images/topics.jpg" width="60%" alt="The Topics page: your topics in order, each with its channels and fade speed">
+
 ## What you get
 
 - **Your own topics.** Each topic is a section of the feed, in your order. The chips at the
@@ -42,6 +46,14 @@ are placed for you when the match is clear.
   YouTube's light or dark theme.
 - **Calmer, if you like.** Replace clickbait thumbnails with a still frame from the video,
   or turn pictures off. SHOUTING titles become normal words.
+
+<p>
+  <img src="docs/images/list.jpg" width="49%" alt="The List layout with thumbnails off: one video per line, with the channel's logo">
+  <img src="docs/images/dark-still-frames.jpg" width="49%" alt="The feed in YouTube's dark theme, as a grid, with still frames from the videos">
+</p>
+
+*Left: the List layout with thumbnails off. Right: YouTube's dark theme, the Grid layout,
+and still frames in place of thumbnails.*
 
 ## Settings
 
