@@ -65,7 +65,7 @@ Four plain factors decide the order:
 
 History may only widen or balance the feed. It must never narrow it.
 
-The page does not show a reason on each video. The README explains the rules.
+The page does not show a reason on each video. [technical.md](technical.md) explains the rules.
 
 ### Watched videos
 
