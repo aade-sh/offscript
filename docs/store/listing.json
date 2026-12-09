@@ -1,0 +1,17 @@
+{
+  "name": "Offscript for YouTube",
+  "summary": "Your YouTube subscriptions in one calm feed, sorted into your own topics, off the algorithm's script. Nothing leaves your browser.",
+  "description_file": "description.txt",
+  "categories": { "firefox": ["photos-music-videos", "feeds-news-blogging"] },
+  "license": "MIT",
+  "homepage": "https://github.com/aade-sh/offscript",
+  "support_url": "https://github.com/aade-sh/offscript/issues",
+  "privacy_policy_file": "../../PRIVACY.md",
+  "release_notes": "First public release.",
+  "screenshots": [
+    { "file": "screenshot-1-feed.png", "caption": "Your subscriptions in one feed inside YouTube, with Today's picks first." },
+    { "file": "screenshot-2-topic.png", "caption": "Each topic is its own section. Watched videos wait in a closed group." },
+    { "file": "screenshot-3-topics.png", "caption": "Choose your topics, and how fast each one fades." },
+    { "file": "screenshot-4-dark.png", "caption": "It follows YouTube's dark theme." }
+  ]
+}

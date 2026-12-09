@@ -1,5 +1,6 @@
 /* The topics editor. Builds on feed.css: the same colours, bar, and logos. */
 .editor { max-width: 720px; }
+html.embed .editor { max-width: 680px; } /* lines up with the title bar inside YouTube */
 .intro { color: var(--muted); font-size: 13.5px; margin: 22px 0 12px; }
 input, select, button { font: inherit; font-size: 14px; color: inherit; }
 .add input, .fade, .chan select { background: var(--soft); border: 1px solid transparent; border-radius: 8px; padding: 6px 10px; }

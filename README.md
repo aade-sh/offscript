@@ -159,6 +159,13 @@ Each browser keeps its own data. To start Chrome with your Firefox data, use **E
 data** in Firefox's Settings and **Import data** in Chrome's. Two browsers with the
 extension both read the feeds every hour.
 
+## Publish
+
+The store listings (description, screenshots, promo tile, Chrome's privacy answers) are in
+[docs/store/](docs/store/README.md). Mozilla's public add-on is submitted with
+`python3 extension/release.py --submit` (without `--submit` it only shows what it would
+send); the Chrome zip is uploaded by hand in the Chrome Web Store's developer console.
+
 ## Code
 
 ```
@@ -174,7 +181,8 @@ extension/
   options.html/js     Settings
   lib/                rss, rank, taste, place, tidy, config, render, store, build,
                       refresh, topics, editor, datafile, net, category, compat
-  sign.py             signs a version with Mozilla
+  sign.py             signs a private (unlisted) version with Mozilla
+  release.py          submits a public (listed) version to Mozilla, with the listing
   test/               tests
 ```
 
@@ -186,7 +194,7 @@ Chrome service worker does not have.
 
 ```fish
 node --test extension/test/*.test.mjs                          # the extension
-python3 -m unittest discover -s extension/test -p "test_*.py"  # the signing and Chrome build scripts
+python3 -m unittest discover -s extension/test -p "test_*.py"  # the signing, release, and Chrome build scripts
 ```
 
 ## Privacy and license

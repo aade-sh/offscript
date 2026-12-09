@@ -96,16 +96,18 @@ def _included(relative: Path) -> bool:
     return not hidden and relative.suffix not in LEFT_OUT_SUFFIXES
 
 
-def multipart(fields: dict[str, str], filename: str, content: bytes) -> tuple[bytes, str]:
-    """A form with text fields and one file named "upload"."""
+def multipart(
+    fields: dict[str, str], filename: str, content: bytes, field: str = "upload", kind: str = "application/x-xpinstall"
+) -> tuple[bytes, str]:
+    """A form with text fields and one file (named "upload" unless `field` says otherwise)."""
     boundary = uuid.uuid4().hex
     parts = [
         f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
         for name, value in fields.items()
     ]
     parts.append(
-        f'--{boundary}\r\nContent-Disposition: form-data; name="upload"; filename="{filename}"\r\n'
-        "Content-Type: application/x-xpinstall\r\n\r\n".encode() + content + b"\r\n"
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{filename}"\r\n'
+        f"Content-Type: {kind}\r\n\r\n".encode() + content + b"\r\n"
     )
     parts.append(f"--{boundary}--\r\n".encode())
     return b"".join(parts), f"multipart/form-data; boundary={boundary}"
@@ -157,9 +159,9 @@ def problems(validation: dict) -> str:
     return "\n".join(lines) or "  (no details)"
 
 
-def upload(amo: Amo, name: str, xpi: bytes) -> dict:
-    """Upload the .xpi and wait for Mozilla's automatic checks."""
-    body, kind = multipart({"channel": "unlisted"}, name, xpi)
+def upload(amo: Amo, name: str, xpi: bytes, channel: str = "unlisted") -> dict:
+    """Upload the .xpi and wait for Mozilla's automatic checks. channel: "unlisted" or "listed"."""
+    body, kind = multipart({"channel": channel}, name, xpi)
     uuid_ = json.loads(amo.call("POST", "/addons/upload/", body, kind))["uuid"]
     print("Uploaded. Waiting for Mozilla's checks...")
     result = wait_for(lambda: amo.json("GET", f"/addons/upload/{uuid_}/"), lambda u: u["processed"], "the checks")

@@ -1,0 +1,21 @@
+Offscript gives you a calmer YouTube: one feed of the channels you follow, sorted into topics you choose. It lives inside YouTube, as its own entry in YouTube's left menu.
+
+Why
+YouTube's home feed favors what is new and what you watched last. A few loud channels push everything else out. Offscript shows all of your interests, every time you open it.
+
+What you get
+- Your own topics. Put each channel on a shelf such as "Science", "Cooking" or "History". A channel you follow later is placed for you when the match is clear.
+- A fade speed for each topic. News can fade in days; good essays stay for weeks.
+- Today: a short daily mix with one pick from each topic, favoring the topics you have not watched lately.
+- Fair to quiet channels. A channel that posts every day cannot crowd out one that posts once a month.
+- Watched videos step aside. Videos you finish, on any device, move into a closed "Watched" group, because Offscript reads your own YouTube history.
+- Calmer titles. SHOUTING words become normal words.
+- Light and dark, following YouTube's theme.
+
+Private by design
+Everything stays in your browser. Offscript has no server, no account and no analytics. It reads your subscriptions and history from your own YouTube pages, and the public feeds of the channels you follow. Export and import your data at any time.
+
+Open source (MIT): https://github.com/aade-sh/offscript
+Privacy policy: https://github.com/aade-sh/offscript/blob/main/PRIVACY.md
+
+Offscript is not affiliated with or endorsed by YouTube or Google.

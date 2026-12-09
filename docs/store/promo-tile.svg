@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280">
+  <rect width="440" height="280" fill="#3b3f8f"/>
+  <g transform="translate(40 76) scale(4)">
+    <rect x="10" y="6" width="12" height="8" rx="2" fill="#fff" opacity=".35"/>
+    <rect x="8" y="9" width="16" height="10" rx="2.5" fill="#fff" opacity=".6"/>
+    <rect x="6" y="12.5" width="20" height="13" rx="3" fill="#fff"/>
+    <path d="M14 16.3 19 19 14 21.7Z" fill="#3b3f8f" stroke="#3b3f8f" stroke-linejoin="round" stroke-width="1.6"/>
+  </g>
+  <!-- The name "Offscript" is drawn in bold by the render command (Arial Bold, 44 px, at 182,132). -->
+  <text x="184" y="162" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" fill="#fff" opacity=".75">for YouTube</text>
+  <text x="184" y="204" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" fill="#fff" opacity=".9">Your subscriptions, sorted</text>
+  <text x="184" y="224" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" fill="#fff" opacity=".9">into your own topics.</text>
+</svg>
